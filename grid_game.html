@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100'e Ulaş! - Grid Oyunu</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 600px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: white;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .info-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-value.next { color: #667eea; }
+        .stat-value.score { color: #48bb78; }
+        .stat-value.record { color: #9f7aea; }
+
+        .game-over {
+            background: #fef3c7;
+            border-left: 4px solid #f59e0b;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .game-over p {
+            color: #92400e;
+            font-weight: bold;
+        }
+
+        .rules {
+            background: #eff6ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+
+        .rules h3 {
+            color: #1e40af;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .rules ul {
+            list-style: none;
+            color: #1e3a8a;
+        }
+
+        .rules li {
+            padding: 5px 0;
+            font-size: 0.95em;
+        }
+
+        .new-game-btn {
+            width: 100%;
+            padding: 15px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .new-game-btn:hover {
+            background: #5568d3;
+        }
+
+        .grid-container {
+            background: white;
+            padding: 20px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+            display: inline-block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(10, 45px);
+            gap: 2px;
+        }
+
+        .cell {
+            width: 45px;
+            height: 45px;
+            border: 1px solid #d1d5db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.9em;
+            font-weight: bold;
+            transition: all 0.2s;
+            border-radius: 4px;
+        }
+
+        .cell.empty {
+            background: #f3f4f6;
+        }
+
+        .cell.filled {
+            background: #667eea;
+            color: white;
+        }
+
+        .cell.valid {
+            background: #86efac;
+            cursor: pointer;
+        }
+
+        .cell.valid:hover {
+            background: #4ade80;
+            transform: scale(1.1);
+        }
+
+        .cell.first-move {
+            background: #d1fae5;
+            cursor: pointer;
+        }
+
+        .cell.first-move:hover {
+            background: #a7f3d0;
+            transform: scale(1.1);
+        }
+
+        .cell.last-placed {
+            box-shadow: 0 0 0 3px #fbbf24;
+        }
+
+        .start-message {
+            text-align: center;
+            color: white;
+            margin-top: 20px;
+            font-size: 1.1em;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @media (max-width: 600px) {
+            .grid {
+                grid-template-columns: repeat(10, 35px);
+            }
+            .cell {
+                width: 35px;
+                height: 35px;
+                font-size: 0.75em;
+            }
+            h1 {
+                font-size: 2em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎮 100'e Ulaş!</h1>
+        
+        <div class="info-panel">
+            <div class="stats">
+                <div class="stat">
+                    <div class="stat-label">Sıradaki Sayı</div>
+                    <div class="stat-value next" id="nextNumber">1</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Puan</div>
+                    <div class="stat-value score" id="score">0</div>
+                </div>
+                <div class="stat">
+                    <div class="stat-label">Rekor</div>
+                    <div class="stat-value record" id="highScore">0</div>
+                </div>
+            </div>
+
+            <div id="gameOverMessage" class="game-over" style="display: none;">
+                <p id="gameOverText"></p>
+            </div>
+
+            <div class="rules">
+                <h3>🎮 Kurallar:</h3>
+                <ul>
+                    <li>• İlk sayı (1) istediğin yere konabilir</li>
+                    <li>• Sonraki sayılar: ↑↓←→ yönlere <strong>2 boşluk</strong> bırakarak</li>
+                    <li>• Çapraza (↖↗↙↘) <strong>1 boşluk</strong> bırakarak gidebilir</li>
+                    <li>• Hedef: 100'e ulaşmak!</li>
+                </ul>
+            </div>
+
+            <button class="new-game-btn" onclick="resetGame()">Yeni Oyun</button>
+        </div>
+
+        <div class="grid-container">
+            <div class="grid" id="grid"></div>
+        </div>
+
+        <div id="startMessage" class="start-message">
+            ✨ İlk sayıyı yerleştirmek için herhangi bir kareye tıkla!
+        </div>
+    </div>
+
+    <script>
+        const GRID_SIZE = 10;
+        let grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+        let currentNumber = 1;
+        let score = 0;
+        let highScore = 0;
+        let validMoves = [];
+        let gameOver = false;
+        let lastPlaced = null;
+
+        function initGrid() {
+            const gridElement = document.getElementById('grid');
+            gridElement.innerHTML = '';
+            
+            for (let row = 0; row < GRID_SIZE; row++) {
+                for (let col = 0; col < GRID_SIZE; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell empty';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                    cell.onclick = () => handleCellClick(row, col);
+                    gridElement.appendChild(cell);
+                }
+            }
+            updateDisplay();
+        }
+
+        function calculateValidMoves(row, col, gridData) {
+            const moves = [];
+            
+            // Sağ, sol, yukarı, aşağı (2 boşlukla)
+            const directions = [
+                [0, 3],   // sağ
+                [0, -3],  // sol
+                [-3, 0],  // yukarı
+                [3, 0],   // aşağı
+            ];
+            
+            // Çaprazlar (1 boşlukla)
+            const diagonals = [
+                [-2, -2], // sol üst
+                [-2, 2],  // sağ üst
+                [2, -2],  // sol alt
+                [2, 2],   // sağ alt
+            ];
+            
+            [...directions, ...diagonals].forEach(([dRow, dCol]) => {
+                const newRow = row + dRow;
+                const newCol = col + dCol;
+                
+                if (newRow >= 0 && newRow < GRID_SIZE && 
+                    newCol >= 0 && newCol < GRID_SIZE && 
+                    gridData[newRow][newCol] === null) {
+                    moves.push([newRow, newCol]);
+                }
+            });
+            
+            return moves;
+        }
+
+        function handleCellClick(row, col) {
+            if (gameOver) return;
+            
+            // İlk sayı herhangi bir yere konulabilir
+            if (currentNumber === 1) {
+                grid[row][col] = 1;
+                currentNumber = 2;
+                score = 1;
+                lastPlaced = [row, col];
+                
+                validMoves = calculateValidMoves(row, col, grid);
+                
+                if (validMoves.length === 0) {
+                    endGame();
+                }
+                
+                updateDisplay();
+                return;
+            }
+            
+            // Diğer sayılar için geçerli hamle kontrolü
+            const isValid = validMoves.some(([r, c]) => r === row && c === col);
+            
+            if (!isValid) return;
+            
+            grid[row][col] = currentNumber;
+            score = currentNumber;
+            lastPlaced = [row, col];
+            
+            validMoves = calculateValidMoves(row, col, grid);
+            
+            if (currentNumber === 100) {
+                endGame(true);
+                updateDisplay();
+                return;
+            }
+            
+            if (validMoves.length === 0) {
+                endGame();
+                updateDisplay();
+                return;
+            }
+            
+            currentNumber++;
+            updateDisplay();
+        }
+
+        function endGame(won = false) {
+            gameOver = true;
+            if (score > highScore) {
+                highScore = score;
+            }
+            
+            const messageDiv = document.getElementById('gameOverMessage');
+            const messageText = document.getElementById('gameOverText');
+            
+            if (won) {
+                messageText.textContent = '🎉 Tebrikler! 100\'e ulaştın!';
+            } else {
+                messageText.textContent = `Oyun Bitti! ${score} puana ulaştın.`;
+            }
+            
+            messageDiv.style.display = 'block';
+            document.getElementById('startMessage').style.display = 'none';
+        }
+
+        function updateDisplay() {
+            // Update stats
+            document.getElementById('nextNumber').textContent = currentNumber;
+            document.getElementById('score').textContent = score;
+            document.getElementById('highScore').textContent = highScore;
+            
+            // Update grid
+            const cells = document.querySelectorAll('.cell');
+            cells.forEach(cell => {
+                const row = parseInt(cell.dataset.row);
+                const col = parseInt(cell.dataset.col);
+                const value = grid[row][col];
+                
+                // Reset classes
+                cell.className = 'cell';
+                cell.textContent = value !== null ? value : '';
+                
+                // Apply appropriate class
+                if (value !== null) {
+                    cell.classList.add('filled');
+                    if (lastPlaced && lastPlaced[0] === row && lastPlaced[1] === col) {
+                        cell.classList.add('last-placed');
+                    }
+                } else {
+                    const isValid = validMoves.some(([r, c]) => r === row && c === col);
+                    if (isValid) {
+                        cell.classList.add('valid');
+                    } else if (currentNumber === 1 && !gameOver) {
+                        cell.classList.add('first-move');
+                    } else {
+                        cell.classList.add('empty');
+                    }
+                }
+            });
+            
+            // Show/hide start message
+            if (currentNumber === 1 && !gameOver) {
+                document.getElementById('startMessage').style.display = 'block';
+            } else {
+                document.getElementById('startMessage').style.display = 'none';
+            }
+        }
+
+        function resetGame() {
+            grid = Array(GRID_SIZE).fill(null).map(() => Array(GRID_SIZE).fill(null));
+            currentNumber = 1;
+            score = 0;
+            validMoves = [];
+            gameOver = false;
+            lastPlaced = null;
+            
+            document.getElementById('gameOverMessage').style.display = 'none';
+            
+            updateDisplay();
+        }
+
+        // Initialize game on load
+        initGrid();
+    </script>
+</body>
+</html>
